@@ -6,6 +6,17 @@
 
 Bridge.claude = { connected = false, lastSeen = 0, client = nil, version = nil }
 
+-- Address of the dashboard web page. The MCP server sends its real address with
+-- its heartbeat; this default is shown until then.
+local dashboardUrl = 'http://127.0.0.1:2604'
+
+--- Only local http addresses are displayed.
+local function setDashboardUrl(url)
+    if type(url) == 'string' and (url:match('^http://127%.%d+%.%d+%.%d+:%d+$') or url:match('^http://localhost:%d+$')) then
+        dashboardUrl = url
+    end
+end
+
 local HEARTBEAT_TIMEOUT_MS = 30000
 local BOX_WIDTH = 62
 
@@ -33,15 +44,16 @@ local function dot(ok, label)
 end
 
 --- Called by the HTTP handler for every authenticated request.
-function Bridge.claude.seen(client, version)
+function Bridge.claude.seen(client, version, url)
     Bridge.claude.lastSeen = GetGameTimer()
     if client then
         Bridge.claude.client, Bridge.claude.version = client, version
     end
+    setDashboardUrl(url)
     if not Bridge.claude.connected then
         Bridge.claude.connected = true
-        print(('^2  ✔ Claude est connecté^7 au serveur via le MCP%s  ^8(%s)^7'):format(
-            Bridge.claude.version and (' v' .. Bridge.claude.version) or '', os.date('%H:%M:%S')))
+        print(('^2  ✔ Claude est connecté^7 au serveur via le MCP%s  ·  dashboard : ^4%s^7  ^8(%s)^7'):format(
+            Bridge.claude.version and (' v' .. Bridge.claude.version) or '', dashboardUrl, os.date('%H:%M:%S')))
     end
 end
 
@@ -55,7 +67,7 @@ function Bridge.printBanner()
             .. '   ' .. dot(guard.ok, guard.ok and 'Serveur non listé' or 'Serveur listé !'),
     }
     if not hasKey then
-        lines[#lines + 1] = '^3Pas encore relié : ouvrez http://127.0.0.1:2604^7'
+        lines[#lines + 1] = '^3Pas encore relié : ouvrez le dashboard ci-dessous^7'
     elseif not guard.ok then
         lines[#lines + 1] = '^3Bridge en pause : ajoutez sv_master1 "" dans server.cfg^7'
     elseif Bridge.claude.connected then
@@ -63,6 +75,7 @@ function Bridge.printBanner()
     else
         lines[#lines + 1] = '^3○ Claude n\'est pas connecté pour l\'instant^7'
     end
+    lines[#lines + 1] = 'Dashboard : ^4' .. dashboardUrl .. '^7'
     if not (ok and Bridge.claude.connected) then
         -- Reassure: the bridge never blocks the server.
         lines[#lines + 1] = '^8Pas grave : le serveur fonctionne normalement.^7'

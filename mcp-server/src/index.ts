@@ -70,7 +70,9 @@ async function main(): Promise<void> {
 function startHeartbeat(ctx: ToolContext, version: string): void {
   const beat = () => {
     ctx.refreshIfChanged();
-    ctx.bridge.call('ping', { client: 'fivem-development-mcp', version }, 3000).catch(() => undefined);
+    const { host, port } = ctx.config.dashboard;
+    const dashboardUrl = `http://${host.includes(':') ? `[${host}]` : host}:${port}`;
+    ctx.bridge.call('ping', { client: 'fivem-development-mcp', version, dashboardUrl }, 3000).catch(() => undefined);
   };
   beat();
   setInterval(beat, 10_000).unref();

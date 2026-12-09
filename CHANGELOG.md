@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- The server console banner and the "Claude est connecté" line show the dashboard address (sent by the MCP server with its heartbeat).
+
 ### Removed
 - Contribution guide and pull request template: the project is maintained by its author only. Bug reports and ideas are welcome as issues.
 

@@ -76,7 +76,7 @@ local function dispatch(res, body)
     if params.passive == true then
         params.passive = nil
     elseif payload.method == 'ping' and type(params.client) == 'string' then
-        Bridge.claude.seen(params.client, type(params.version) == 'string' and params.version or nil)
+        Bridge.claude.seen(params.client, type(params.version) == 'string' and params.version or nil, params.dashboardUrl)
     else
         Bridge.claude.seen()
     end
