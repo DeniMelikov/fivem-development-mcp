@@ -11,4 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `fivem-mcp-bridge` FiveM resource: loopback-only HTTP endpoint (`SetHttpHandler`) protected by a shared 256-bit key, constant-time key check, lock-out after repeated bad keys, refusal on publicly listed servers (`sv_master1 ""` or `sv_lan 1` required).
 - Server console capture (`RegisterConsoleListener`) in a 5000-line ring buffer with cursors.
 - Tools: `status`, `server_console_read`, `server_console_wait`, `server_command` (bridge, RCON fallback), `resource_list`, `resource_start`, `resource_stop`, `resource_restart` (wait for the state, report load errors).
-- `setup` command: generates the key, writes `~/.fivem-development-mcp/.env`, installs (or links) the resource and updates `server.cfg`.
+- Local web page on `http://127.0.0.1:2604`: paste the FiveM server folder path and click "Relier" to generate the key, write `~/.fivem-development-mcp/.env`, install the resource and update `server.cfg`; live checklist of the installation and of the connection. Protected by a Host check and a per-process token.
+- `setup` command: opens that page, or links a folder directly with `--server <folder>` (`--link` for contributors).
+- The MCP server reloads its configuration automatically when the `.env` changes.
+- Single French README with a step-by-step guide.

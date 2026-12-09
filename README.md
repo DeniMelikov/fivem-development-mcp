@@ -71,38 +71,7 @@ npm install
 npm run build
 ```
 
-### Étape 2 : lancer l'assistant d'installation
-
-```bash
-node mcp-server/dist/index.js setup
-```
-
-(Une fois publié sur npm : `npx fivem-development-mcp setup`.)
-
-L'assistant vous pose **une seule question** : le dossier de votre serveur, c'est-à-dire **le dossier qui contient votre `server.cfg`**.
-
-> 💡 **Comment indiquer le dossier ?**
-> - Dans l'Explorateur Windows, ouvrez le dossier de votre serveur, cliquez dans la barre d'adresse, copiez le chemin (ex. `C:\Users\vous\Desktop\mon-serveur`) et collez-le dans le terminal, puis appuyez sur Entrée.
-> - Ou donnez-le directement : `node mcp-server/dist/index.js setup --server "C:\Users\vous\Desktop\mon-serveur"`
-> - Ou lancez l'assistant **depuis** ce dossier : il le propose alors par défaut, il suffit d'appuyer sur Entrée.
-
-Ensuite l'assistant fait tout seul :
-
-- il crée la clé secrète ;
-- il l'enregistre dans `~/.fivem-development-mcp/.env` (votre dossier utilisateur, hors de tout projet) ;
-- il copie la ressource dans `resources/[mcp]/fivem-mcp-bridge` ;
-- il propose d'ajouter ces deux lignes au début de votre `server.cfg` (répondez Entrée pour accepter) :
-
-  ```cfg
-  add_ace resource.fivem-mcp-bridge command allow
-  ensure fivem-mcp-bridge
-  ```
-
-- il propose d'ajouter le fichier de clé à votre `.gitignore`.
-
-> ⚠️ Votre `server.cfg` doit contenir `sv_master1 ""` (serveur non listé publiquement) ou `sv_lan 1`. Sinon, la ressource refuse de fonctionner, par sécurité.
-
-### Étape 3 : brancher l'outil à Claude
+### Étape 2 : brancher l'outil à Claude
 
 **Claude Code** (dans un terminal) :
 
@@ -127,12 +96,41 @@ claude mcp add fivem -- node "C:/chemin/vers/fivem-development-mcp/mcp-server/di
 
 Puis redémarrez Claude Desktop.
 
+### Étape 3 : relier votre serveur FiveM depuis la page web
+
+Tant que Claude est ouvert, l'outil affiche une page sur votre PC : **http://127.0.0.1:2604**
+
+1. Ouvrez cette adresse dans votre navigateur.
+2. Collez le chemin du **dossier de votre serveur** (celui qui contient `server.cfg`), puis cliquez sur **Relier**.
+
+> 💡 **Comment copier le chemin ?** Ouvrez le dossier de votre serveur dans l'Explorateur Windows, cliquez dans la barre d'adresse en haut, copiez (`Ctrl`+`C`), puis collez dans la page (`Ctrl`+`V`).
+> Vous pouvez aussi faire un clic droit sur le dossier → « Copier en tant que chemin d'accès ».
+
+C'est tout. En un clic, la page :
+
+- crée une clé secrète et l'enregistre dans `~/.fivem-development-mcp/.env` (votre dossier utilisateur) ;
+- installe la petite ressource `fivem-mcp-bridge` dans `resources/[mcp]/` de votre serveur ;
+- ajoute ces deux lignes en haut de votre `server.cfg` :
+
+  ```cfg
+  add_ace resource.fivem-mcp-bridge command allow   # l'autorise à taper des commandes (refresh, ensure…)
+  ensure fivem-mcp-bridge                           # la démarre avec le serveur
+  ```
+
+- ajoute le fichier de clé à votre `.gitignore`, s'il existe.
+
+**Pour changer de serveur**, collez simplement un autre chemin et cliquez à nouveau sur **Relier**.
+
+> Sans Claude ouvert, vous pouvez afficher la même page avec : `node mcp-server/dist/index.js setup`
+> Ou tout faire en une commande, sans page : `node mcp-server/dist/index.js setup --server "C:\chemin\vers\mon-serveur"`
+
+> ⚠️ Votre `server.cfg` doit contenir `sv_master1 ""` (serveur non listé publiquement) ou `sv_lan 1`. Sinon, la ressource refuse de fonctionner, par sécurité. La page vous le signale.
+
 ### Étape 4 : vérifier
 
-1. Démarrez votre serveur FiveM. Dans sa console, vous devez voir :
-   `[fivem-mcp-bridge] v0.1.0 ready … (DEVELOPMENT SERVER ONLY)`
-2. Demandez à Claude : **« Vérifie le statut du serveur FiveM »**.
-   Il doit répondre « Server: ONLINE » et « Bridge: OK ».
+1. Démarrez (ou redémarrez) votre serveur FiveM.
+2. Sur la page **http://127.0.0.1:2604**, toutes les lignes de la partie « État » passent au vert ✓, dont « Connexion au serveur FiveM : OK ».
+3. Demandez à Claude : **« Vérifie le statut du serveur FiveM »**.
 
 C'est prêt.
 
@@ -160,7 +158,7 @@ Claude choisit tout seul les bons outils.
 | `resource_stop` | Arrête une ressource. |
 | `resource_restart` | Redémarre une ressource après une modification et remonte ses erreurs. |
 
-Prochainement : console F8 et captures d'écran des clients, contrôle du jeu, plusieurs joueurs, dashboard web (`http://127.0.0.1:2604`), traceur d'events, inspecteur NUI, ESX / QBCore / ox, base de données, documentation des natives… Voir [CHANGELOG.md](CHANGELOG.md).
+Prochainement : console F8 et captures d'écran des clients, contrôle du jeu, plusieurs joueurs, dashboard en direct sur la page web, traceur d'events, inspecteur NUI, ESX / QBCore / ox, base de données, documentation des natives… Voir [CHANGELOG.md](CHANGELOG.md).
 
 ## Configuration
 
@@ -171,7 +169,7 @@ Tout se règle dans `~/.fivem-development-mcp/.env` (créé par l'assistant). Mo
 | `FIVEM_BRIDGE_URL` | `http://127.0.0.1:30120/fivem-mcp-bridge` | Adresse de la ressource bridge (le port est celui de votre serveur). |
 | `FIVEM_BRIDGE_KEY` | *(générée)* | Clé secrète partagée. Ne la partagez jamais. |
 | `FIVEM_RCON_PASSWORD` | *(vide)* | Facultatif : secours RCON si la ressource est arrêtée (mettez le même `rcon_password` dans `server.cfg`). |
-| `DASHBOARD_PORT` | `2604` | Port du dashboard web (à venir). |
+| `DASHBOARD_PORT` | `2604` | Port de la page web (configuration, puis dashboard). |
 | `FIVEM_ALLOW_CODE_EVAL` | `false` | Autoriser l'exécution de code Lua arbitraire. |
 | `FIVEM_ALLOW_DB_WRITE` | `false` | Autoriser l'écriture en base de données. |
 | `FIVEM_ALLOW_KICK_BAN` | `false` | Autoriser kick/ban. |
@@ -199,7 +197,7 @@ La ressource n'est pas lancée. Vérifiez la ligne `ensure fivem-mcp-bridge` dan
 Ajoutez `sv_master1 ""` dans `server.cfg`.
 
 **« BRIDGE_UNAUTHORIZED »**
-La clé de Claude ne correspond pas à celle de la ressource. Relancez l'assistant `setup` : il remet la même clé des deux côtés.
+La clé de Claude ne correspond pas à celle de la ressource. Sur la page http://127.0.0.1:2604, cliquez à nouveau sur « Relier », puis redémarrez le serveur FiveM.
 
 **« BRIDGE_TIMEOUT » juste après le démarrage du serveur**
 Le serveur est encore en train de charger (gros mappings, véhicules…). Attendez quelques secondes.
