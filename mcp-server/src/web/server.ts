@@ -53,7 +53,8 @@ async function pageState(ctx: ToolContext, version: string): Promise<Record<stri
   let bridge: Record<string, unknown> = { url: c.bridge.url, keyConfigured: Boolean(c.bridge.key), ok: false };
   if (c.bridge.key) {
     try {
-      const s = await ctx.bridge.call<BridgeStatus>('status', {}, 3000);
+      // passive: the page polling must not make the bridge think Claude is connected.
+      const s = await ctx.bridge.call<BridgeStatus>('status', { passive: true }, 3000);
       bridge = { ...bridge, ok: true, hostname: s.hostname, players: s.players.length, resources: s.resources, version: s.bridgeVersion };
     } catch (err) {
       bridge = { ...bridge, error: formatError(err), code: (err as { code?: string }).code };
