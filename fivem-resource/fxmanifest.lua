@@ -18,6 +18,11 @@ server_scripts {
     'server/status.lua',
     'server/commands.lua',
     'server/resources.lua',
+    'server/clients.lua',
     'server/banner.lua',
     'server/http.lua',
+}
+
+client_scripts {
+    'client/main.lua',
 }
