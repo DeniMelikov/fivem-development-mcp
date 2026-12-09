@@ -32,15 +32,4 @@ function Bridge.guard.isLoopbackAddress(address)
     return host == '::1' or host == 'localhost' or host:match('^127%.%d+%.%d+%.%d+$') ~= nil
         or host:match('^::ffff:127%.%d+%.%d+%.%d+$') ~= nil
 end
-
--- Warn loudly at start (after server.cfg has been fully executed).
-CreateThread(function()
-    Wait(2000)
-    local s = Bridge.guard.state()
-    if not s.ok then
-        print('^1[fivem-mcp-bridge] REFUSING TO WORK: this server may be listed publicly.^7')
-        print('^1[fivem-mcp-bridge] This tool is for DEVELOPMENT servers only. Add `sv_master1 ""` or `sv_lan 1` to server.cfg.^7')
-    elseif s.overridden and not (s.lan or s.masterDisabled) then
-        print('^3[fivem-mcp-bridge] WARNING: local guard overridden by mcp_allow_nonlocal. Never use this on a production server.^7')
-    end
-end)
+-- The startup banner (banner.lua) shows the guard result.

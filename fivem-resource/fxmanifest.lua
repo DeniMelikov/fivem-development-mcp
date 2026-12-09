@@ -18,5 +18,6 @@ server_scripts {
     'server/status.lua',
     'server/commands.lua',
     'server/resources.lua',
+    'server/banner.lua',
     'server/http.lua',
 }

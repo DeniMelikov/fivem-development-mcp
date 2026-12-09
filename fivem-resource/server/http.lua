@@ -21,6 +21,7 @@ local function getKey()
     end
     return nil
 end
+Bridge.getKey = getKey
 
 local function header(req, name)
     local wanted = name:lower()
@@ -70,6 +71,16 @@ local function dispatch(res, body)
     end
     local params = type(payload.params) == 'table' and payload.params or {}
 
+    -- Any authenticated request means the MCP server (Claude) is alive; ping carries its name/version.
+    -- `passive` requests (the web page polling the status) do not count.
+    if params.passive == true then
+        params.passive = nil
+    elseif payload.method == 'ping' and type(params.client) == 'string' then
+        Bridge.claude.seen(params.client, type(params.version) == 'string' and params.version or nil)
+    else
+        Bridge.claude.seen()
+    end
+
     -- Methods may Wait(), so run them in their own thread.
     CreateThread(function()
         local success, result = pcall(method, params)
@@ -96,7 +107,7 @@ SetHttpHandler(function(req, res)
 
     local key = getKey()
     if not key then
-        return replyError(res, 503, 'NO_KEY', 'The bridge has no key. Run `npx fivem-development-mcp setup` or set `mcp_bridge_key` in server.cfg.')
+        return replyError(res, 503, 'NO_KEY', 'The bridge has no key. Link this server on http://127.0.0.1:2604 (or run `npx fivem-development-mcp setup`).')
     end
     if not Bridge.safeEquals(header(req, 'X-MCP-Key'), key) then
         registerFailure()
@@ -117,14 +128,4 @@ SetHttpHandler(function(req, res)
         end
         dispatch(res, data)
     end)
-end)
-
-CreateThread(function()
-    Wait(2500)
-    if getKey() then
-        print(('^2[fivem-mcp-bridge] v%s ready: POST http://127.0.0.1:<port>/%s/rpc (DEVELOPMENT SERVER ONLY)^7'):format(
-            Bridge.version, Bridge.resourceName))
-    else
-        print('^1[fivem-mcp-bridge] No key found: run `npx fivem-development-mcp setup` (writes bridge.key) or set mcp_bridge_key.^7')
-    end
 end)
