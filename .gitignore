@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+coverage/
+
+# Copy of the bridge resource bundled into the npm package at pack time
+mcp-server/fivem-resource/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.key
+bridge.key
+
+# Logs, journals, captures
+logs/
+*.log
+journal/
+captures/
+screenshots-tmp/
+
+# Local editor / OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+.claude/
