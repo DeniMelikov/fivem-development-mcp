@@ -1,0 +1,48 @@
+{
+  "name": "fivem-development-mcp",
+  "version": "0.0.0",
+  "description": "MCP server that lets Claude see, control and live-test your FiveM dev server, with a multi-client web dashboard",
+  "license": "MIT",
+  "author": "DeniMelikov",
+  "homepage": "https://github.com/DeniMelikov/fivem-development-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DeniMelikov/fivem-development-mcp.git",
+    "directory": "mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/DeniMelikov/fivem-development-mcp/issues"
+  },
+  "keywords": [
+    "fivem",
+    "mcp",
+    "claude",
+    "fivem-development",
+    "model-context-protocol",
+    "gta5"
+  ],
+  "type": "module",
+  "bin": {
+    "fivem-development-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "fivem-resource",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/index.js",
+    "prepack": "npm run build && node scripts/copy-resource.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^17.2.3",
+    "zod": "^4.1.12"
+  }
+}
