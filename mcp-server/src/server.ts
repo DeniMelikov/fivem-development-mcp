@@ -4,9 +4,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { envFilesStamp, loadConfig, type Config } from './config.js';
 import { BridgeClient } from './fivem/bridge.js';
+import { ClientLog } from './fivem/client-log.js';
 import { RconClient } from './fivem/rcon.js';
 import { Journal } from './journal.js';
 import { logger } from './logger.js';
+import { registerClientTools } from './tools/client.js';
 import { registerConsoleTools } from './tools/console.js';
 import type { ToolContext } from './tools/registry.js';
 import { registerResourceTools } from './tools/resources.js';
@@ -24,6 +26,7 @@ export function createContext(config: Config): ToolContext {
     config,
     bridge: new BridgeClient(config.bridge),
     rcon: new RconClient(config.rcon),
+    clientLog: new ClientLog(config.clientLogDir),
     journal: new Journal(config.logDir),
     reload() {
       stamp = envFilesStamp();
@@ -31,6 +34,7 @@ export function createContext(config: Config): ToolContext {
       ctx.config = next;
       ctx.bridge = new BridgeClient(next.bridge);
       ctx.rcon = new RconClient(next.rcon);
+      ctx.clientLog = new ClientLog(next.clientLogDir);
       logger.info(`Configuration reloaded (bridge: ${next.bridge.url})`);
     },
     refreshIfChanged() {
@@ -45,5 +49,6 @@ export function createServer(ctx: ToolContext, version: string): McpServer {
   registerStatusTools(server, ctx);
   registerConsoleTools(server, ctx);
   registerResourceTools(server, ctx);
+  registerClientTools(server, ctx);
   return server;
 }

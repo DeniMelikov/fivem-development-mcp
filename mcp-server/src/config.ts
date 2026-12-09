@@ -62,6 +62,7 @@ const envSchema = z.object({
   FIVEM_RCON_PORT: intFromEnv(30120, 1, 65535),
   FIVEM_RCON_PASSWORD: optionalString,
   FIVEM_SERVER_DATA_PATH: optionalString,
+  FIVEM_CLIENT_LOG_DIR: optionalString,
   DASHBOARD_HOST: optionalString.transform((v) => v ?? '127.0.0.1'),
   DASHBOARD_PORT: intFromEnv(2604, 1, 65535),
   FIVEM_MCP_LOG_DIR: optionalString,
@@ -75,11 +76,19 @@ export interface Config {
   bridge: { url: string; key: string | undefined; timeoutMs: number };
   rcon: { host: string; port: number; password: string | undefined };
   serverDataPath: string | undefined;
+  /** Folder of the FiveM game client log files (client F8 console). Undefined when unknown (non-Windows). */
+  clientLogDir: string | undefined;
   dashboard: { host: string; port: number };
   logDir: string;
   allow: { codeEval: boolean; dbWrite: boolean; kickBan: boolean; remoteBridge: boolean };
   /** Env files that were found and loaded, for diagnostics. */
   loadedEnvFiles: string[];
+}
+
+/** Default FiveM client log folder on Windows: %LOCALAPPDATA%/FiveM/FiveM.app/logs. */
+function defaultClientLogDir(env: Record<string, string | undefined>): string | undefined {
+  if (process.platform !== 'win32' || !env.LOCALAPPDATA) return undefined;
+  return join(env.LOCALAPPDATA, 'FiveM', 'FiveM.app', 'logs');
 }
 
 /** Returns true when `host` designates the local machine only. */
@@ -164,6 +173,7 @@ export function parseConfig(env: Record<string, string | undefined>, loadedEnvFi
     bridge: { url: e.FIVEM_BRIDGE_URL, key: e.FIVEM_BRIDGE_KEY, timeoutMs: e.FIVEM_BRIDGE_TIMEOUT_MS },
     rcon: { host: e.FIVEM_RCON_HOST, port: e.FIVEM_RCON_PORT, password: e.FIVEM_RCON_PASSWORD },
     serverDataPath: e.FIVEM_SERVER_DATA_PATH,
+    clientLogDir: e.FIVEM_CLIENT_LOG_DIR ?? defaultClientLogDir(env),
     dashboard: { host: e.DASHBOARD_HOST, port: e.DASHBOARD_PORT },
     logDir: e.FIVEM_MCP_LOG_DIR ?? join(USER_DIR, 'logs'),
     allow: {

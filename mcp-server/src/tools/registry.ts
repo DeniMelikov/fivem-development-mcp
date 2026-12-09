@@ -9,6 +9,7 @@ import type { z } from 'zod';
 import type { Config } from '../config.js';
 import { formatError } from '../errors.js';
 import type { BridgeClient } from '../fivem/bridge.js';
+import type { ClientLog } from '../fivem/client-log.js';
 import type { RconClient } from '../fivem/rcon.js';
 import type { Journal } from '../journal.js';
 
@@ -21,6 +22,8 @@ export interface ToolContext {
   config: Config;
   bridge: BridgeClient;
   rcon: RconClient;
+  /** Game client F8 console, read from the FiveM log files. */
+  clientLog: ClientLog;
   journal: Journal;
   /** Re-reads the .env files and rebuilds the bridge and RCON clients. */
   reload(): void;
