@@ -26,6 +26,7 @@ server_scripts {
     'server/invoke.lua',
     'server/events.lua',
     'server/exports.lua',
+    'server/screenshot.lua',
     'server/banner.lua',
     'server/http.lua',
 }

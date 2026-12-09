@@ -14,6 +14,7 @@ import { registerInvokeTools } from './tools/invoke.js';
 import { registerPlayerTools } from './tools/player.js';
 import type { ToolContext } from './tools/registry.js';
 import { registerResourceTools } from './tools/resources.js';
+import { registerScreenshotTools } from './tools/screenshot.js';
 import { registerStatusTools } from './tools/status.js';
 
 const INSTRUCTIONS = `Tools to see, control and live-test a LOCAL FiveM development server.
@@ -54,5 +55,6 @@ export function createServer(ctx: ToolContext, version: string): McpServer {
   registerClientTools(server, ctx);
   registerPlayerTools(server, ctx);
   registerInvokeTools(server, ctx);
+  registerScreenshotTools(server, ctx);
   return server;
 }

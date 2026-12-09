@@ -41,6 +41,8 @@ export interface ToolOutput {
   target?: string;
   /** Mark the result as an error while still returning useful text. */
   isError?: boolean;
+  /** Images shown to Claude after the text (e.g. screenshots), base64 encoded. */
+  images?: { data: string; mimeType: string }[];
 }
 
 export interface ToolSpec<Shape extends z.ZodRawShape> {
@@ -76,7 +78,8 @@ export function defineTool<Shape extends z.ZodRawShape>(
           ok: !out.isError,
           summary: out.summary ?? firstLine(out.text),
         });
-        return { content: [{ type: 'text' as const, text: out.text }], isError: out.isError ?? false };
+        const images = (out.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType }));
+        return { content: [{ type: 'text' as const, text: out.text }, ...images], isError: out.isError ?? false };
       } catch (err) {
         const message = formatError(err);
         ctx.journal.record({
