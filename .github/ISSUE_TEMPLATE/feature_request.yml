@@ -1,0 +1,14 @@
+name: Idea / Idée
+description: Suggest a feature or an improvement / Proposer une fonctionnalité
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like Claude to be able to do? / Que voudriez-vous que Claude puisse faire ?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why? Example of use / Pourquoi ? Exemple d'utilisation

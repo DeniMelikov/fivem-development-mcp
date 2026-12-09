@@ -1,0 +1,36 @@
+name: Bug / Problème
+description: Something does not work as expected / Quelque chose ne marche pas
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Que s'est-il passé ?
+      description: What you did, what you expected, what you got (error messages included).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: fivem-development-mcp version (shown on http://127.0.0.1:2604) and bridge version (server console banner).
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [Windows, Linux, macOS]
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Claude client
+      options: [Claude Code, Claude Desktop, Other]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Server console lines or tool output. Remove any key or password first!
+      render: text
