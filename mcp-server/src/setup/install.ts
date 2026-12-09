@@ -11,7 +11,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { USER_ENV_FILE } from '../config.js';
 import { FivemMcpError } from '../errors.js';
 import { PACKAGE_ROOT } from '../version.js';
@@ -172,8 +172,35 @@ function isLink(p: string): boolean {
   }
 }
 
+/**
+ * Where the bridge lives in the server: an existing copy anywhere under
+ * resources/ (e.g. unzipped by hand) is reused, so FiveM never sees two
+ * resources with the same name. Otherwise resources/[mcp]/fivem-mcp-bridge.
+ */
 export function resourceDestination(serverDir: string): string {
-  return join(serverDir, 'resources', '[mcp]', RESOURCE_NAME);
+  const resources = join(serverDir, 'resources');
+  const search = (dir: string, depth: number): string | undefined => {
+    if (depth > 3) return undefined;
+    let entries: string[];
+    try {
+      entries = readdirSync(dir);
+    } catch {
+      return undefined;
+    }
+    for (const name of entries) {
+      const sub = join(dir, name);
+      if (name === RESOURCE_NAME && (existsSync(join(sub, 'fxmanifest.lua')) || isLink(sub))) return sub;
+    }
+    // Only [category] folders can contain other resources.
+    for (const name of entries) {
+      if (name.startsWith('[') && name.endsWith(']')) {
+        const found = search(join(dir, name), depth + 1);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  return search(resources, 1) ?? join(resources, '[mcp]', RESOURCE_NAME);
 }
 
 /** Current state of a server folder, for the web page. Never throws. */
@@ -275,7 +302,9 @@ export function installIntoServer(opts: InstallOptions): InstallReport {
 
   // Keep the key (or the linked folder) out of the server's git repository.
   const gi = join(serverDir, '.gitignore');
-  const ignoreEntry = link ? `resources/\\[mcp\\]/${RESOURCE_NAME}/` : 'bridge.key';
+  const ignoreEntry = link
+    ? `${relative(serverDir, dest).split(sep).join('/').replace(/\[/g, '\\[').replace(/\]/g, '\\]')}/`
+    : 'bridge.key';
   if (existsSync(gi) && !readFileSync(gi, 'utf8').split(/\r?\n/).some((l) => l.trim() === ignoreEntry)) {
     writeFileSync(gi, appendLine(readFileSync(gi, 'utf8'), ignoreEntry), 'utf8');
     steps.push(`.gitignore : ${ignoreEntry} ajouté`);

@@ -65,6 +65,24 @@ describe('installIntoServer', () => {
     expect(again.warnings).toHaveLength(0);
   });
 
+  it('reuses a resource unzipped by hand instead of creating a duplicate', () => {
+    const server = fakeServer();
+    const manual = join(server, 'resources', '[tools]', 'fivem-mcp-bridge');
+    mkdirSync(manual, { recursive: true });
+    writeFileSync(join(manual, 'fxmanifest.lua'), "fx_version 'cerulean'\n");
+    expect(resourceDestination(server)).toBe(manual);
+    installIntoServer({ serverPath: server, envFile: join(server, '..', 'mcp.env') });
+    expect(existsSync(join(manual, 'bridge.key'))).toBe(true);
+    expect(existsSync(join(server, 'resources', '[mcp]'))).toBe(false);
+  });
+
+  it('links the resource and ignores the linked folder in git', () => {
+    const server = fakeServer();
+    installIntoServer({ serverPath: server, envFile: join(server, '..', 'mcp.env'), link: true });
+    expect(checkServerDir(server).resourceLinked).toBe(true);
+    expect(readFileSync(join(server, '.gitignore'), 'utf8')).toContain('resources/\\[mcp\\]/fivem-mcp-bridge/\r\n');
+  });
+
   it('warns when the server may be listed publicly', () => {
     const server = fakeServer('ensure foo\n');
     const report = installIntoServer({ serverPath: server, envFile: join(server, '..', 'mcp.env') });
