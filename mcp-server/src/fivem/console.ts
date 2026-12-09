@@ -50,9 +50,16 @@ export function detectLevel(line: Pick<ConsoleLine, 'message'>): ConsoleLevel {
 export function lineMatchesResource(line: ConsoleLine, resource: string): boolean {
   const r = resource.toLowerCase();
   const ch = line.channel.toLowerCase();
-  if (ch === r || ch === `script:${r}` || ch.endsWith(`:${r}`)) return true;
+  // Channels seen in FXServer: "script:<res>", "resources:<res>", "resources:<res>:stream".
+  if (ch === r || ch.split(':').slice(1).includes(r)) return true;
   const msg = stripColors(line.message).toLowerCase();
-  return msg.includes(`@${r}/`) || msg.includes(`[${r}]`) || msg.includes(`resource ${r}`) || msg.includes(`'${r}'`) || msg.includes(`"${r}"`);
+  if (msg.includes(`@${r}/`) || msg.includes(`[${r}]`) || msg.includes(`'${r}'`) || msg.includes(`"${r}"`)) return true;
+  // "Started resource foo" must not match "Started resource foo_bar".
+  return new RegExp(`resource ${escapeRegex(r)}(?![\\w-])`).test(msg);
+}
+
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 export interface ConsoleFilter {

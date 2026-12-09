@@ -38,10 +38,12 @@ export function registerStatusTools(server: McpServer, ctx: ToolContext): void {
         try {
           const info = await ctx.bridge.serverInfo();
           const vars = (info.vars ?? {}) as Record<string, unknown>;
+          const name = vars.sv_projectName ?? vars.sv_hostname;
           lines.push(
             `Server: ONLINE (seen through ${ctx.bridge.serverOrigin}/info.json), version ${String(info.server ?? '?')}`,
-            `Hostname: ${stripColors(String(vars.sv_projectName ?? vars.sv_hostname ?? '?'))}`,
+            ...(name ? [`Name: ${stripColors(String(name))}`] : []),
             `Resources known: ${Array.isArray(info.resources) ? info.resources.length : '?'}`,
+            'If the server just started, it may still be loading: retry status in a few seconds.',
           );
         } catch (infoErr) {
           lines.push(`Server: OFFLINE: ${formatError(infoErr)}`);

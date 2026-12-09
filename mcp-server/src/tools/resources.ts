@@ -119,7 +119,8 @@ export function formatActionResult(res: ResourceActionResult): { text: string; s
   const success = res.reached && res.after === target && errors.length === 0;
 
   let verdict: string;
-  if (!res.reached) verdict = `FAILED: "${res.name}" did not reach "${target}" within the timeout (state now: ${res.after}).`;
+  if (res.after === 'missing') verdict = `NOT FOUND: the server does not know a resource named "${res.name}".`;
+  else if (!res.reached) verdict = `FAILED: "${res.name}" did not reach "${target}" within the timeout (state now: ${res.after}).`;
   else if (errors.length > 0) verdict = `${target.toUpperCase()} WITH ERRORS: "${res.name}" is ${res.after}, but ${errors.length} error line(s) were printed.`;
   else verdict = `OK: "${res.name}" ${res.before} → ${res.after} in ${res.elapsedMs} ms, no error detected.`;
 

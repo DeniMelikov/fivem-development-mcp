@@ -42,7 +42,7 @@ function parseArgs(argv: string[]): Options {
 
 /** Updates or appends KEY=value lines in a dotenv text. Exported for tests. */
 export function upsertEnv(text: string, values: Record<string, string>): string {
-  const lines = text.split(/\r?\n/);
+  const lines = text.replace(/(\r?\n)+$/, '').split(/\r?\n/);
   const done = new Set<string>();
   const out = lines.map((line) => {
     const m = /^\s*([A-Z0-9_]+)\s*=/.exec(line);
@@ -84,11 +84,23 @@ export function insertBridgeLines(cfg: string, needAce: boolean, needEnsure: boo
     ...(needEnsure ? [`ensure ${RESOURCE_NAME}`] : []),
     '',
   ];
+  const eol = detectEol(cfg);
   const lines = cfg.split(/\r?\n/);
   const idx = lines.findIndex((l) => /^\s*(ensure|start)\s+/.test(l));
-  if (idx === -1) return `${cfg.replace(/\n*$/, '\n')}\n${block.join('\n')}`;
+  if (idx === -1) return `${cfg.replace(/(\r?\n)*$/, eol)}${eol}${block.join(eol)}`;
   lines.splice(idx, 0, ...block);
-  return lines.join('\n');
+  return lines.join(eol);
+}
+
+/** Keeps the file's own line endings (server.cfg is often CRLF on Windows). */
+export function detectEol(text: string): string {
+  return text.includes('\r\n') ? '\r\n' : '\n';
+}
+
+/** Appends one line to a text file content, keeping its line endings. */
+export function appendLine(text: string, line: string): string {
+  const eol = detectEol(text);
+  return `${text.replace(/(\r?\n)*$/, eol)}${line}${eol}`;
 }
 
 function findResourceSource(): string {
@@ -179,10 +191,12 @@ export async function runSetup(argv: string[]): Promise<void> {
     }
 
     // .gitignore of the server folder
+    // A linked resource points into this repository: ignore the whole folder, not only the key.
     const gi = join(serverDir, '.gitignore');
-    if (existsSync(gi) && !/^\s*bridge\.key\s*$/m.test(readFileSync(gi, 'utf8'))) {
-      if (await confirm(`Add "bridge.key" to ${gi}?`)) {
-        writeFileSync(gi, `${readFileSync(gi, 'utf8').replace(/\n*$/, '\n')}bridge.key\n`, 'utf8');
+    const ignoreEntry = opts.link ? `resources/\\[mcp\\]/${RESOURCE_NAME}/` : 'bridge.key';
+    if (existsSync(gi) && !readFileSync(gi, 'utf8').split(/\r?\n/).some((l) => l.trim() === ignoreEntry)) {
+      if (await confirm(`Add "${ignoreEntry}" to ${gi}?`)) {
+        writeFileSync(gi, appendLine(readFileSync(gi, 'utf8'), ignoreEntry), 'utf8');
         say('✔ .gitignore updated');
       }
     }
