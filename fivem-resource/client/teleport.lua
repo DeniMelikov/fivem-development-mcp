@@ -5,16 +5,20 @@ local function round(n, d)
     return math.floor(n * m + 0.5) / m
 end
 
---- Highest ground point under (x, y), loading collisions on the way.
+--- Highest ground point under (x, y).
+--- The entity is moved ONCE above the target and stays there (frozen) while the collisions
+--- stream in; then the ground is probed without moving it again. Moving the entity through
+--- many heights in a row floods the streaming pools and can crash the game ("Pool Full").
 local function findGroundZ(entity, x, y)
-    for height = 1000.0, 0.0, -25.0 do
-        SetEntityCoords(entity, x, y, height, false, false, false, false)
-        RequestCollisionAtCoord(x, y, height)
-        Wait(20)
-        local found, groundZ = GetGroundZFor_3dCoord(x, y, height, false)
-        if found then
+    SetEntityCoords(entity, x, y, 500.0, false, false, false, false)
+    local t = GetGameTimer()
+    while GetGameTimer() - t < 6000 do
+        RequestCollisionAtCoord(x, y, 500.0)
+        local found, groundZ = GetGroundZFor_3dCoord(x, y, 1000.0, false)
+        if found and groundZ > -100.0 then
             return groundZ + 1.0
         end
+        Wait(200)
     end
     return nil
 end
