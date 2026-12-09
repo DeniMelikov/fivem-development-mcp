@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'mcp-server/fivem-resource/**'],
+    ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'mcp-server/fivem-resource/**', 'mcp-server/dashboard/**', 'release/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

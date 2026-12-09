@@ -8,13 +8,17 @@ coverage/
 
 # Copy of the bridge resource bundled into the npm package at pack time
 mcp-server/fivem-resource/
-mcp-server/.env.example
 mcp-server/dashboard/
+mcp-server/README.md
+mcp-server/LICENSE
+release/
 
 # Secrets: never commit these
 .env
 .env.*
 !.env.example
+# Copy made by npm pack (the real one is at the repository root)
+mcp-server/.env.example
 *.key
 bridge.key
 

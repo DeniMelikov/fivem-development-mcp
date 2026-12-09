@@ -17,4 +17,7 @@ cpSync(join(repoRoot, '.env.example'), join(pkgRoot, '.env.example'));
 const dashDest = join(pkgRoot, 'dashboard');
 if (existsSync(dashDest)) rmSync(dashDest, { recursive: true, force: true });
 cpSync(join(repoRoot, 'dashboard'), dashDest, { recursive: true });
-console.warn('Copied fivem-resource/, dashboard/ and .env.example into the package.');
+// The npm page shows the package's README.
+cpSync(join(repoRoot, 'README.md'), join(pkgRoot, 'README.md'));
+cpSync(join(repoRoot, 'LICENSE'), join(pkgRoot, 'LICENSE'));
+console.warn('Copied fivem-resource/, dashboard/, README, LICENSE and .env.example into the package.');
