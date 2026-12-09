@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="dashboard-token" content="__DASHBOARD_TOKEN__" />
+    <title>fivem-development-mcp</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">▣</span>
+        <span class="name">fivem-development-mcp</span>
+        <span class="version" id="version"></span>
+      </div>
+      <span class="badge-dev">Serveur de développement uniquement</span>
+    </header>
+
+    <main class="wrap">
+      <section class="card">
+        <h1>Relier votre serveur FiveM</h1>
+        <p class="muted">
+          Collez le chemin du dossier de votre serveur, celui qui contient <code>server.cfg</code>.
+          Vous pourrez le changer à tout moment.
+        </p>
+
+        <form id="link-form" class="link-form" autocomplete="off">
+          <label for="server-path" class="sr-only">Dossier du serveur FiveM</label>
+          <input id="server-path" type="text" spellcheck="false" placeholder="C:\Users\vous\Desktop\fivem-server" />
+          <button id="link-button" type="submit">Relier</button>
+        </form>
+
+        <details class="help">
+          <summary>Comment copier le chemin du dossier ?</summary>
+          <ol>
+            <li>Ouvrez le dossier de votre serveur dans l'Explorateur Windows.</li>
+            <li>Cliquez dans la barre d'adresse en haut : le chemin complet s'affiche.</li>
+            <li>Copiez-le (<kbd>Ctrl</kbd>+<kbd>C</kbd>) et collez-le ici (<kbd>Ctrl</kbd>+<kbd>V</kbd>).</li>
+          </ol>
+          <p class="muted">Un clic droit sur le dossier puis « Copier en tant que chemin d'accès » fonctionne aussi.</p>
+        </details>
+
+        <div id="result" class="result" hidden></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>État</h2>
+          <span class="muted small" id="refreshed"></span>
+        </div>
+        <ul class="checks" id="checks"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Ce que l'outil ajoute à votre serveur</h2>
+        <p class="muted">
+          Pour que Claude puisse parler à votre serveur, une petite ressource, <code>fivem-mcp-bridge</code>, est
+          ajoutée dans <code>resources/[mcp]/</code>. Elle se lance comme vos autres ressources, grâce à deux lignes
+          ajoutées en haut de <code>server.cfg</code> :
+        </p>
+        <pre class="code"><span class="c"># --- fivem-development-mcp bridge (DEVELOPMENT SERVER ONLY) ---</span>
+add_ace resource.fivem-mcp-bridge command allow   <span class="c"># l'autorise à taper des commandes (refresh, ensure…)</span>
+ensure fivem-mcp-bridge                           <span class="c"># la démarre avec le serveur</span></pre>
+        <p class="muted">
+          Rien d'autre n'est modifié dans vos ressources. La ressource n'accepte que les demandes venant de ce PC,
+          avec la clé secrète créée ici.
+        </p>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
