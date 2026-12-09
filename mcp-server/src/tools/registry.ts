@@ -1,0 +1,86 @@
+/**
+ * Shared plumbing for MCP tools: context object, journaling and error
+ * formatting. Every tool is registered through `defineTool` so that each call
+ * ends up in the journal and every error reaches Claude with a hint.
+ */
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
+import type { z } from 'zod';
+import type { Config } from '../config.js';
+import { formatError } from '../errors.js';
+import type { BridgeClient } from '../fivem/bridge.js';
+import type { RconClient } from '../fivem/rcon.js';
+import type { Journal } from '../journal.js';
+
+export interface ToolContext {
+  config: Config;
+  bridge: BridgeClient;
+  rcon: RconClient;
+  journal: Journal;
+}
+
+/** What a tool handler returns. */
+export interface ToolOutput {
+  /** Text shown to Claude. */
+  text: string;
+  /** Short one-line summary for the journal (defaults to the first line of `text`). */
+  summary?: string;
+  /** Player targeted by the action, for the journal. */
+  target?: string;
+  /** Mark the result as an error while still returning useful text. */
+  isError?: boolean;
+}
+
+export interface ToolSpec<Shape extends z.ZodRawShape> {
+  title: string;
+  description: string;
+  input: Shape;
+  annotations?: ToolAnnotations;
+}
+
+export function defineTool<Shape extends z.ZodRawShape>(
+  server: McpServer,
+  ctx: ToolContext,
+  name: string,
+  spec: ToolSpec<Shape>,
+  handler: (args: z.infer<z.ZodObject<Shape>>) => Promise<ToolOutput>,
+): void {
+  server.registerTool(
+    name,
+    { title: spec.title, description: spec.description, inputSchema: spec.input, annotations: spec.annotations },
+    // The SDK's generic callback type cannot be expressed for a generic Shape; arguments are validated by the SDK.
+    (async (rawArgs: unknown) => {
+      const args = (rawArgs ?? {}) as z.infer<z.ZodObject<Shape>>;
+      const started = Date.now();
+      try {
+        const out = await handler(args);
+        ctx.journal.record({
+          time: new Date(started).toISOString(),
+          tool: name,
+          args: args as Record<string, unknown>,
+          target: out.target,
+          durationMs: Date.now() - started,
+          ok: !out.isError,
+          summary: out.summary ?? firstLine(out.text),
+        });
+        return { content: [{ type: 'text' as const, text: out.text }], isError: out.isError ?? false };
+      } catch (err) {
+        const message = formatError(err);
+        ctx.journal.record({
+          time: new Date(started).toISOString(),
+          tool: name,
+          args: args as Record<string, unknown>,
+          durationMs: Date.now() - started,
+          ok: false,
+          summary: firstLine(message),
+        });
+        return { content: [{ type: 'text' as const, text: message }], isError: true };
+      }
+    }) as never,
+  );
+}
+
+function firstLine(text: string): string {
+  const line = text.split('\n', 1)[0] ?? '';
+  return line.length > 200 ? `${line.slice(0, 200)}…` : line;
+}
