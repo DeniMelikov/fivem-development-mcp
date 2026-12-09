@@ -10,6 +10,7 @@ import { Journal } from './journal.js';
 import { logger } from './logger.js';
 import { registerClientTools } from './tools/client.js';
 import { registerConsoleTools } from './tools/console.js';
+import { registerInvokeTools } from './tools/invoke.js';
 import { registerPlayerTools } from './tools/player.js';
 import type { ToolContext } from './tools/registry.js';
 import { registerResourceTools } from './tools/resources.js';
@@ -52,5 +53,6 @@ export function createServer(ctx: ToolContext, version: string): McpServer {
   registerResourceTools(server, ctx);
   registerClientTools(server, ctx);
   registerPlayerTools(server, ctx);
+  registerInvokeTools(server, ctx);
   return server;
 }

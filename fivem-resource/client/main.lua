@@ -12,30 +12,8 @@ function ClientBridge.fail(code, message)
     error({ code = code, message = message }, 0)
 end
 
---- Converts values to JSON-friendly data (vectors become {x, y, z}).
-function ClientBridge.serialize(value, depth)
-    depth = depth or 0
-    local t = type(value)
-    if t == 'vector2' then
-        return { x = value.x, y = value.y }
-    elseif t == 'vector3' then
-        return { x = value.x, y = value.y, z = value.z }
-    elseif t == 'vector4' then
-        return { x = value.x, y = value.y, z = value.z, w = value.w }
-    elseif t == 'table' then
-        if depth > 6 then
-            return '<table>'
-        end
-        local out = {}
-        for k, v in pairs(value) do
-            out[k] = ClientBridge.serialize(v, depth + 1)
-        end
-        return out
-    elseif t == 'function' or t == 'userdata' or t == 'thread' then
-        return '<' .. t .. '>'
-    end
-    return value
-end
+-- Shared with the server part (shared/invoke.lua).
+ClientBridge.serialize = McpInvoke.serialize
 
 -- Results can be large (console, lists): a latent event avoids the size limit of normal events.
 local RESULT_BPS = 1024 * 1024

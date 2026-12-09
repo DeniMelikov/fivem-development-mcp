@@ -10,6 +10,10 @@ description 'Bridge for fivem-development-mcp (Claude <-> FiveM). Development se
 version '0.1.0'
 repository 'https://github.com/DeniMelikov/fivem-development-mcp'
 
+shared_scripts {
+    'shared/invoke.lua',
+}
+
 server_scripts {
     'config.lua',
     'server/util.lua',
@@ -19,6 +23,9 @@ server_scripts {
     'server/commands.lua',
     'server/resources.lua',
     'server/clients.lua',
+    'server/invoke.lua',
+    'server/events.lua',
+    'server/exports.lua',
     'server/banner.lua',
     'server/http.lua',
 }
@@ -28,4 +35,5 @@ client_scripts {
     'client/commands.lua',
     'client/player.lua',
     'client/teleport.lua',
+    'client/invoke.lua',
 }
