@@ -50,7 +50,12 @@ export function registerStatusTools(server: McpServer, ctx: ToolContext): void {
         }
       }
       lines.push(`RCON fallback: ${ctx.rcon.enabled ? `configured (${ctx.config.rcon.host}:${ctx.config.rcon.port})` : 'not configured'}`);
-      lines.push(`Dashboard (step 3): http://${ctx.config.dashboard.host}:${ctx.config.dashboard.port}`);
+      const page = `http://${ctx.config.dashboard.host}:${ctx.config.dashboard.port}`;
+      lines.push(
+        ctx.config.bridge.key
+          ? `Web page: ${page}`
+          : `No FiveM server is linked yet: ask the user to open ${page} and paste the path of their FiveM server folder (the one containing server.cfg).`,
+      );
       return { text: lines.join('\n'), summary: lines[0] ?? 'status' };
     },
   );

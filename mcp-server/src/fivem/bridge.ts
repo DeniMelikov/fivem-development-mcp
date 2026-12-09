@@ -42,9 +42,9 @@ export class BridgeClient {
   async call<T = unknown>(method: string, params: Record<string, unknown> = {}, timeoutMs?: number): Promise<T> {
     if (!this.opts.key) {
       throw new FivemMcpError(
-        'No bridge key configured (FIVEM_BRIDGE_KEY is empty).',
+        'No FiveM server is linked yet (no bridge key).',
         'BRIDGE_KEY_MISSING',
-        'Run `npx fivem-development-mcp setup` to generate the shared key, or set FIVEM_BRIDGE_KEY in your .env.',
+        'Ask the user to open the configuration page (http://127.0.0.1:2604 by default) and paste the path of their FiveM server folder, or to run `npx fivem-development-mcp setup`.',
       );
     }
 

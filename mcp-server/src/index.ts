@@ -10,7 +10,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { loadConfig } from './config.js';
 import { formatError } from './errors.js';
 import { logger } from './logger.js';
-import { createServer } from './server.js';
+import { createContext, createServer } from './server.js';
+import { startWebServer } from './web/server.js';
 import { packageVersion } from './version.js';
 
 async function main(): Promise<void> {
@@ -33,7 +34,8 @@ async function main(): Promise<void> {
         '',
         'Usage:',
         '  fivem-development-mcp            Start the MCP server (stdio). This is what Claude runs.',
-        '  fivem-development-mcp setup      Generate the shared key, write the .env and install the bridge resource.',
+        '  fivem-development-mcp setup      Open the configuration page (paste your FiveM server folder there).',
+        '  fivem-development-mcp setup --server <folder> [--link]   Link a FiveM server folder without the page.',
         '  fivem-development-mcp --version  Print the version.',
         '',
         'DEVELOPMENT SERVERS ONLY.',
@@ -47,10 +49,15 @@ async function main(): Promise<void> {
   }
 
   const config = loadConfig();
-  const { server } = createServer(config, version);
+  const ctx = createContext(config);
+  const server = createServer(ctx, version);
   await server.connect(new StdioServerTransport());
   logger.info(`fivem-development-mcp ${version} ready (bridge: ${config.bridge.url}, env files: ${config.loadedEnvFiles.join(', ') || 'none'})`);
-  if (!config.bridge.key) logger.warn('FIVEM_BRIDGE_KEY is not set: run `npx fivem-development-mcp setup`.');
+  // The local web page (configuration now, live dashboard later). Never fatal.
+  await startWebServer(ctx, version);
+  if (!config.bridge.key) {
+    logger.warn(`No FiveM server linked yet: open http://127.0.0.1:${config.dashboard.port} and paste your server folder.`);
+  }
 }
 
 main().catch((err: unknown) => {

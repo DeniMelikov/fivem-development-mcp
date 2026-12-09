@@ -28,6 +28,7 @@
   "files": [
     "dist",
     "fivem-resource",
+    "dashboard",
     ".env.example"
   ],
   "engines": {

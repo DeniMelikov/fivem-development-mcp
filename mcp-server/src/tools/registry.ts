@@ -12,11 +12,20 @@ import type { BridgeClient } from '../fivem/bridge.js';
 import type { RconClient } from '../fivem/rcon.js';
 import type { Journal } from '../journal.js';
 
+/**
+ * Shared state of the MCP server. Tools must read `ctx.bridge` / `ctx.config`
+ * at call time (never cache them): `reload()` replaces them when the web page
+ * links another FiveM server.
+ */
 export interface ToolContext {
   config: Config;
   bridge: BridgeClient;
   rcon: RconClient;
   journal: Journal;
+  /** Re-reads the .env files and rebuilds the bridge and RCON clients. */
+  reload(): void;
+  /** Calls reload() if an .env file changed since the last load (e.g. linked from another instance's web page). */
+  refreshIfChanged(): void;
 }
 
 /** What a tool handler returns. */
@@ -53,6 +62,7 @@ export function defineTool<Shape extends z.ZodRawShape>(
       const args = (rawArgs ?? {}) as z.infer<z.ZodObject<Shape>>;
       const started = Date.now();
       try {
+        ctx.refreshIfChanged();
         const out = await handler(args);
         ctx.journal.record({
           time: new Date(started).toISOString(),

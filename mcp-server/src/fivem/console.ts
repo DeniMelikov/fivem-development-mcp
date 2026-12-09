@@ -94,7 +94,9 @@ export function compileRegex(pattern: string | undefined, flags = 'i'): RegExp |
 export function formatLines(lines: ConsoleLine[]): string {
   return lines
     .map((l) => {
-      const t = new Date(l.time).toISOString().slice(11, 19);
+      // Local time: the server runs on this machine, so it matches the server window.
+      const d = new Date(l.time);
+      const t = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':');
       return `#${l.seq} ${t} [${l.channel}] ${stripColors(l.message).trimEnd()}`;
     })
     .join('\n');

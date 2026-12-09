@@ -1,17 +1,16 @@
 /**
  * Configuration loading and validation.
  *
- * Sources, highest priority first (dotenv never overrides a variable that is
- * already set):
+ * Sources, highest priority first:
  *   1. real environment variables (e.g. the `env` block of `.mcp.json`);
  *   2. the file named by FIVEM_MCP_ENV_FILE;
  *   3. `.env` in the current working directory;
  *   4. `~/.fivem-development-mcp/.env` (written by `npx fivem-development-mcp setup`).
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { config as loadDotenv } from 'dotenv';
+import { parse as parseDotenv } from 'dotenv';
 import { z } from 'zod';
 import { FivemMcpError } from './errors.js';
 
@@ -89,21 +88,53 @@ export function isLoopbackHost(host: string): boolean {
   return h === 'localhost' || h === '::1' || h === '::ffff:127.0.0.1' || /^127(\.\d{1,3}){3}$/.test(h);
 }
 
-/** Loads env files into process.env (without overriding) and returns their paths. */
-function loadEnvFiles(): string[] {
-  const candidates = [
-    process.env.FIVEM_MCP_ENV_FILE ? resolve(process.env.FIVEM_MCP_ENV_FILE) : undefined,
-    resolve(process.cwd(), '.env'),
-    USER_ENV_FILE,
-  ].filter((p): p is string => p !== undefined);
-  const loaded: string[] = [];
-  for (const file of new Set(candidates)) {
-    if (existsSync(file)) {
-      loadDotenv({ path: file, override: false, quiet: true });
-      loaded.push(file);
+/** Real environment at startup. Env files never modify process.env, so the config can be reloaded. */
+const REAL_ENV: Record<string, string | undefined> = { ...process.env };
+
+function envFileCandidates(): string[] {
+  return [
+    ...new Set(
+      [REAL_ENV.FIVEM_MCP_ENV_FILE ? resolve(REAL_ENV.FIVEM_MCP_ENV_FILE) : undefined, resolve(process.cwd(), '.env'), USER_ENV_FILE].filter(
+        (p): p is string => p !== undefined,
+      ),
+    ),
+  ];
+}
+
+/** The env file that setup (CLI or web page) writes: FIVEM_MCP_ENV_FILE, else ~/.fivem-development-mcp/.env. */
+export function envFileForWrites(): string {
+  return REAL_ENV.FIVEM_MCP_ENV_FILE ? resolve(REAL_ENV.FIVEM_MCP_ENV_FILE) : USER_ENV_FILE;
+}
+
+/** Fingerprint of the env files (paths + modification times), to detect changes. */
+export function envFilesStamp(): string {
+  return envFileCandidates()
+    .map((f) => {
+      try {
+        return `${f}:${statSync(f).mtimeMs}`;
+      } catch {
+        return `${f}:-`;
+      }
+    })
+    .join('|');
+}
+
+/** Reads the env files, highest priority first, without touching process.env. */
+function readEnvFiles(): { values: Record<string, string>; files: string[] } {
+  const candidates = envFileCandidates();
+  const values: Record<string, string> = {};
+  const files: string[] = [];
+  for (const file of candidates) {
+    if (!existsSync(file)) continue;
+    try {
+      const parsed = parseDotenv(readFileSync(file, 'utf8'));
+      for (const [k, v] of Object.entries(parsed)) if (!(k in values)) values[k] = v;
+      files.push(file);
+    } catch {
+      // Unreadable file: ignored, the validation below reports missing values.
     }
   }
-  return loaded;
+  return { values, files };
 }
 
 /** Validates an env-like record. Exported for tests. */
@@ -145,8 +176,10 @@ export function parseConfig(env: Record<string, string | undefined>, loadedEnvFi
   };
 }
 
-/** Loads env files then validates the configuration. */
+/** Reads env files then validates the configuration. Can be called again to reload. */
 export function loadConfig(): Config {
-  const files = loadEnvFiles();
-  return parseConfig(process.env, files);
+  const { values, files } = readEnvFiles();
+  const env: Record<string, string | undefined> = { ...values };
+  for (const [k, v] of Object.entries(REAL_ENV)) if (v !== undefined && v !== '') env[k] = v;
+  return parseConfig(env, files);
 }

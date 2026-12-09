@@ -14,4 +14,7 @@ cpSync(join(repoRoot, 'fivem-resource'), dest, {
   filter: (p) => !p.endsWith('.key') && !p.endsWith('.env'),
 });
 cpSync(join(repoRoot, '.env.example'), join(pkgRoot, '.env.example'));
-console.warn('Copied fivem-resource/ and .env.example into the package.');
+const dashDest = join(pkgRoot, 'dashboard');
+if (existsSync(dashDest)) rmSync(dashDest, { recursive: true, force: true });
+cpSync(join(repoRoot, 'dashboard'), dashDest, { recursive: true });
+console.warn('Copied fivem-resource/, dashboard/ and .env.example into the package.');

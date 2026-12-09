@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeRconResponse, encodeRconRequest } from '../src/fivem/rcon.js';
-import { analyseServerCfg, appendLine, insertBridgeLines, readEnvValue, upsertEnv } from '../src/setup/wizard.js';
+import { analyseServerCfg, appendLine, insertBridgeLines, readEnvValue, upsertEnv } from '../src/setup/install.js';
 import { formatActionResult } from '../src/tools/resources.js';
 
 describe('rcon packets', () => {
