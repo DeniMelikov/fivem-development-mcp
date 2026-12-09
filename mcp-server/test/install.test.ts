@@ -78,7 +78,12 @@ describe('installIntoServer', () => {
 
   it('links the resource and ignores the linked folder in git', () => {
     const server = fakeServer();
-    installIntoServer({ serverPath: server, envFile: join(server, '..', 'mcp.env'), link: true });
+    // Link to a copy: linking writes bridge.key into the linked folder, never touch the real one.
+    const source = join(server, '..', 'bridge-copy');
+    mkdirSync(source);
+    writeFileSync(join(source, 'fxmanifest.lua'), "fx_version 'cerulean'\n");
+    installIntoServer({ serverPath: server, envFile: join(server, '..', 'mcp.env'), link: true, resourceSource: source });
+    expect(existsSync(join(source, 'bridge.key'))).toBe(true);
     expect(checkServerDir(server).resourceLinked).toBe(true);
     expect(readFileSync(join(server, '.gitignore'), 'utf8')).toContain('resources/\\[mcp\\]/fivem-mcp-bridge/\r\n');
   });

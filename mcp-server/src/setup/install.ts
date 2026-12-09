@@ -150,8 +150,13 @@ export function findServerDir(input: string): string {
   throw new FivemMcpError(`Pas de server.cfg dans ${dir}.`, 'SETUP_NO_CFG', 'Collez le dossier qui contient server.cfg (celui où se trouvent start.bat et le dossier resources).');
 }
 
+/**
+ * The bridge resource to install. In a clone of the repository the real source
+ * (../fivem-resource) wins over the copy made by npm pack (mcp-server/fivem-resource),
+ * which can be outdated; in the npm package only the copy exists.
+ */
 function findResourceSource(): string {
-  const candidates = [join(PACKAGE_ROOT, 'fivem-resource'), join(PACKAGE_ROOT, '..', 'fivem-resource')];
+  const candidates = [join(PACKAGE_ROOT, '..', 'fivem-resource'), join(PACKAGE_ROOT, 'fivem-resource')];
   const found = candidates.find((p) => existsSync(join(p, 'fxmanifest.lua')));
   if (!found) throw new FivemMcpError(`Cannot find the bridge resource (looked in: ${candidates.join(', ')}).`, 'SETUP_NO_RESOURCE');
   return found;
@@ -234,6 +239,8 @@ export interface InstallOptions {
   envFile?: string;
   /** Link the resource (junction/symlink) instead of copying it. Default: keep the current mode. */
   link?: boolean;
+  /** Resource folder to install (tests). Default: the bridge shipped with this package. */
+  resourceSource?: string;
 }
 
 export interface InstallReport {
@@ -272,7 +279,7 @@ export function installIntoServer(opts: InstallOptions): InstallReport {
   steps.push(`Réglages du MCP enregistrés dans ${envFile}`);
 
   // Resource.
-  const src = findResourceSource();
+  const src = opts.resourceSource ?? findResourceSource();
   const dest = resourceDestination(serverDir);
   const wasLinked = isLink(dest);
   const link = opts.link ?? wasLinked;
