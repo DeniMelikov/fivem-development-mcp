@@ -1,10 +1,26 @@
 # fivem-development-mcp
 
+[![CI](https://github.com/DeniMelikov/fivem-development-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/DeniMelikov/fivem-development-mcp/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/DeniMelikov/fivem-development-mcp?label=release)](https://github.com/DeniMelikov/fivem-development-mcp/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node.js ≥ 20](https://img.shields.io/badge/node-%E2%89%A5%2020-339933)
+![FiveM](https://img.shields.io/badge/FiveM-dev%20server%20only-orange)
+
 **Laissez Claude coder, tester et corriger vos scripts FiveM tout seul, sur votre serveur de développement.**
 
 > ⚠️ **Outil pour serveur de développement uniquement.** Il donne à une IA le contrôle de votre serveur FiveM. Ne l'installez jamais sur un serveur de production ou ouvert au public.
 
 Gratuit, open source (MIT), 100 % local : aucune clé d'API, aucun service externe.
+
+## ⬇️ Téléchargements
+
+| Quoi | Lien | À quoi ça sert |
+|---|---|---|
+| **Ressource FiveM** `fivem-mcp-bridge` | [**Télécharger le zip**](https://github.com/DeniMelikov/fivem-development-mcp/releases/latest/download/fivem-mcp-bridge.zip) | La petite ressource à mettre dans votre serveur. Le bouton **Relier** de l'installation la met en place tout seul : le zip sert si vous préférez l'installer à la main. |
+| **Programme MCP** `fivem-development-mcp` | [Code source](https://github.com/DeniMelikov/fivem-development-mcp) (npm bientôt) | Le programme que Claude lance. Voir l'[installation pas à pas](#installation-pas-à-pas). |
+| **Toutes les versions** | [Releases](https://github.com/DeniMelikov/fivem-development-mcp/releases) | Notes de version et anciens fichiers. |
+
+Le badge **CI** ci-dessus est vert quand tous les tests automatiques passent sur Windows et Linux : cliquez dessus pour voir le détail.
 
 ---
 
@@ -123,6 +139,8 @@ C'est tout. En un clic, la page :
 
 > Sans Claude ouvert, vous pouvez afficher la même page avec : `node mcp-server/dist/index.js setup`
 > Ou tout faire en une commande, sans page : `node mcp-server/dist/index.js setup --server "C:\chemin\vers\mon-serveur"`
+
+> **Installer la ressource à la main (facultatif)** : téléchargez [fivem-mcp-bridge.zip](https://github.com/DeniMelikov/fivem-development-mcp/releases/latest/download/fivem-mcp-bridge.zip), dézippez-le dans le dossier `resources/` de votre serveur, puis cliquez quand même sur **Relier** : c'est lui qui crée la clé secrète et ajoute les deux lignes dans `server.cfg`.
 
 > ⚠️ Votre `server.cfg` doit contenir `sv_master1 ""` (serveur non listé publiquement) ou `sv_lan 1`. Sinon, la ressource refuse de fonctionner, par sécurité. La page vous le signale.
 
