@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Removed
+- Contribution guide and pull request template: the project is maintained by its author only. Bug reports and ideas are welcome as issues.
+
 ## [0.1.0] - 2026-12-09
 
 First public release: step 1, foundations.
@@ -16,7 +19,7 @@ First public release: step 1, foundations.
 - Server console capture (`RegisterConsoleListener`) in a 5000-line ring buffer with cursors.
 - Tools: `status`, `server_console_read`, `server_console_wait`, `server_command` (bridge, RCON fallback), `resource_list`, `resource_start`, `resource_stop`, `resource_restart` (wait for the state, report load errors).
 - Local web page on `http://127.0.0.1:2604`: paste the FiveM server folder path and click "Relier" to generate the key, write `~/.fivem-development-mcp/.env`, install the resource and update `server.cfg`; live checklist of the installation and of the connection. Protected by a Host check and a per-process token.
-- `setup` command: opens that page, or links a folder directly with `--server <folder>` (`--link` for contributors).
+- `setup` command: opens that page, or links a folder directly with `--server <folder>` (`--link` to develop the tool itself).
 - The MCP server reloads its configuration automatically when the `.env` changes.
 - Server console banner once the server has loaded (bridge, key, local guard, Claude connected or not), and a line when Claude connects or disconnects (heartbeat every 10 s). The bridge never blocks the server.
 - Single French README with a step-by-step guide.

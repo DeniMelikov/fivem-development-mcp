@@ -36,7 +36,7 @@ Le badge **CI** ci-dessus est vert quand tous les tests automatiques passent sur
 8. [Sécurité](#sécurité)
 9. [Problèmes fréquents](#problèmes-fréquents)
 10. [Désinstaller](#désinstaller)
-11. [Contribuer](#contribuer)
+11. [Contenu du dépôt](#contenu-du-dépôt)
 
 ---
 
@@ -230,11 +230,9 @@ Il manque `add_ace resource.fivem-mcp-bridge command allow` dans `server.cfg`.
 3. Supprimez le dossier `~/.fivem-development-mcp`.
 4. Retirez l'outil de Claude : `claude mcp remove fivem` (ou supprimez le bloc dans la config de Claude Desktop).
 
-## Contribuer
+## Contenu du dépôt
 
-Les contributions sont les bienvenues : voir [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Le dépôt contient :
+Ce projet est développé et maintenu uniquement par [DeniMelikov](https://github.com/DeniMelikov). Les propositions de modification du code (pull requests) ne sont pas acceptées. Un bug ou une idée ? [Ouvrez une issue](https://github.com/DeniMelikov/fivem-development-mcp/issues/new/choose).
 
 | Dossier | Contenu |
 |---|---|

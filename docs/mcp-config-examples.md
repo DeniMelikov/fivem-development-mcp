@@ -36,7 +36,7 @@ Or a project `.mcp.json`:
 }
 ```
 
-## From a local clone (contributors)
+## From a local clone
 
 ```json
 {

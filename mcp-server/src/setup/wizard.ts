@@ -4,7 +4,7 @@
  *   setup                       → opens the configuration web page (http://127.0.0.1:2604),
  *                                 where you paste the path of your FiveM server folder.
  *   setup --server <folder>     → links that folder directly, without the web page.
- *         [--link]              → link the resource (junction) instead of copying it (contributors).
+ *         [--link]              → link the resource (junction) instead of copying it (to develop this tool).
  *         [--env <file>]        → env file to write (default ~/.fivem-development-mcp/.env).
  */
 import { spawn } from 'node:child_process';
