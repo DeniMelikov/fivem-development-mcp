@@ -5,7 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-### Added: step 1, foundations
+## [0.1.0] - 2026-12-09
+
+First public release: step 1, foundations.
+
+### Added
 - Monorepo with npm workspaces, strict TypeScript, ESLint, Vitest and GitHub Actions CI.
 - MCP server (`fivem-development-mcp`, stdio transport) with an action journal (JSONL, secrets masked).
 - `fivem-mcp-bridge` FiveM resource: loopback-only HTTP endpoint (`SetHttpHandler`) protected by a shared 256-bit key, constant-time key check, lock-out after repeated bad keys, refusal on publicly listed servers (`sv_master1 ""` or `sv_lan 1` required).
@@ -16,3 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The MCP server reloads its configuration automatically when the `.env` changes.
 - Server console banner once the server has loaded (bridge, key, local guard, Claude connected or not), and a line when Claude connects or disconnects (heartbeat every 10 s). The bridge never blocks the server.
 - Single French README with a step-by-step guide.
+- Release workflow: each version tag publishes a GitHub release with `fivem-mcp-bridge.zip` (the FiveM resource) and the npm package archive.
+
+[Unreleased]: https://github.com/DeniMelikov/fivem-development-mcp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/DeniMelikov/fivem-development-mcp/releases/tag/v0.1.0

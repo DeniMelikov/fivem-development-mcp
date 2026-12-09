@@ -1,6 +1,6 @@
 {
   "name": "fivem-development-mcp",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "MCP server that lets Claude see, control and live-test your FiveM dev server, with a multi-client web dashboard",
   "license": "MIT",
   "author": "DeniMelikov",
