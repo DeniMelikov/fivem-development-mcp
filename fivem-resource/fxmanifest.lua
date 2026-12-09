@@ -26,4 +26,6 @@ server_scripts {
 client_scripts {
     'client/main.lua',
     'client/commands.lua',
+    'client/player.lua',
+    'client/teleport.lua',
 }
