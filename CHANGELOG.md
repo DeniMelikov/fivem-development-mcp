@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added: step 2, one game client
+- Server ↔ client request channel in the bridge (client part of the resource), with player selection by server id or name.
+- `client_console_read`, `client_console_wait`: the game F8 console, read from the FiveM client log files (the FiveM Lua runtime has no client console listener).
+- `client_command`: run a command in a player's F8 console.
+- `player_get`, `player_teleport`: player state (position, street, health, armour, weapon, vehicle) and teleportation (coordinates or waypoint, ground found automatically).
+- `native_call`, `event_trigger`, `export_call`: call natives and exports, trigger events as a player or as the server. A few server natives that could break the bridge or write files are refused.
+- `client_screenshot`: screenshot of a player's game through screenshot-basic, cropped and shrunk before being shown to Claude.
+- `wait`: pause between two actions.
+- Lua syntax check of the bridge resource in the tests.
+
+### Fixed
+- Teleporting without z no longer crashes the game ("Pool Full"): the player is moved once and the ground is probed while collisions load.
+- Setup installs the repository's bridge instead of a stale npm pack copy; tests never touch the real bridge key.
+
 ### Changed
 - The server console banner and the "Claude est connecté" line show the dashboard address (sent by the MCP server with its heartbeat).
 

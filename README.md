@@ -176,7 +176,24 @@ Claude choisit tout seul les bons outils.
 | `resource_stop` | Arrête une ressource. |
 | `resource_restart` | Redémarre une ressource après une modification et remonte ses erreurs. |
 
-Prochainement : console F8 et captures d'écran des clients, contrôle du jeu, plusieurs joueurs, dashboard en direct sur la page web, traceur d'events, inspecteur NUI, ESX / QBCore / ox, base de données, documentation des natives… Voir [CHANGELOG.md](CHANGELOG.md).
+**En jeu (le joueur)**
+
+| Outil | Ce qu'il fait |
+|---|---|
+| `client_console_read` | Lit la console F8 du jeu (prints, erreurs de scripts client, NUI), même fermée. |
+| `client_console_wait` | Attend qu'une ligne précise apparaisse dans la console F8. |
+| `client_command` | Tape une commande dans la F8 du joueur (ex. `e dance`). |
+| `player_get` | Position, rue, vie, armure, arme, véhicule du joueur. |
+| `player_teleport` | Téléporte le joueur (coordonnées ou point GPS), avec son véhicule. |
+| `client_screenshot` | Capture de l'écran du joueur, que Claude regarde (recadrage possible). Nécessite `screenshot-basic`. |
+| `native_call` | Appelle une native, côté client ou serveur. |
+| `event_trigger` | Déclenche un event, envoyé par le joueur ou par le serveur. |
+| `export_call` | Appelle un export d'une ressource, côté client ou serveur. |
+| `wait` | Attend quelques millisecondes entre deux actions. |
+
+> Tout passe par le bridge : rien à ajouter dans vos scripts, et le jeu n'a pas besoin d'être au premier plan (vous pouvez continuer à utiliser votre PC). Seule la console F8 est lue dans les fichiers de log de FiveM : il faut que le MCP tourne **sur le même PC Windows que le jeu**. La capture d'écran montre le jeu et les menus NUI, mais pas la console F8 elle-même.
+
+Prochainement : plusieurs joueurs, dashboard en direct sur la page web, traceur d'events, inspecteur NUI, ESX / QBCore / ox, base de données, documentation des natives… Voir [CHANGELOG.md](CHANGELOG.md).
 
 ## Configuration
 
