@@ -16,6 +16,7 @@ import type { ToolContext } from './tools/registry.js';
 import { registerResourceTools } from './tools/resources.js';
 import { registerScreenshotTools } from './tools/screenshot.js';
 import { registerStatusTools } from './tools/status.js';
+import { registerWaitTool } from './tools/wait.js';
 
 const INSTRUCTIONS = `Tools to see, control and live-test a LOCAL FiveM development server.
 Typical loop: edit a resource's files → resource_restart (returns load errors) → test → server_console_read (since the returned cursor) → fix.
@@ -56,5 +57,6 @@ export function createServer(ctx: ToolContext, version: string): McpServer {
   registerPlayerTools(server, ctx);
   registerInvokeTools(server, ctx);
   registerScreenshotTools(server, ctx);
+  registerWaitTool(server, ctx);
   return server;
 }
